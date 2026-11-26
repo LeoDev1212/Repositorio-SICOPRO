@@ -31,7 +31,7 @@ nueva ni modelos nuevos.** Todo el dato ya existe:
 - Las incidencias/avances ya viven en `bitacora.NotaBitacora`.
 
 Por eso Seguimiento se implementa como **una acción derivada más en
-`ContractViewSet`** (`GET /api/contracts/<id>/seguimiento/`), exactamente
+`ContractViewSet`** (`GET /api/contratos/<id>/seguimiento/`), exactamente
 el mismo patrón que la acción `documentacion` que ya existía ahí
 (`_documentacion_resumen`) — un cálculo de solo lectura sobre datos de
 otras apps, no un dominio nuevo. Esto evita duplicar el patrón "app con
@@ -40,7 +40,7 @@ que no necesita persistencia ni ciclo de vida propio.
 
 ---
 
-## 2. Payload de `GET /api/contracts/<id>/seguimiento/`
+## 2. Payload de `GET /api/contratos/<id>/seguimiento/`
 
 Reutiliza `ContractPermission`/`AssignmentScopedQuerySetMixin` que
 `ContractViewSet` ya tiene (mismo `get_object()` que `retrieve`/
@@ -101,7 +101,7 @@ en `0` en vez de fallar.
 
 - `seguimiento/page.tsx`: dejó de ser `ComingSoon`. Lista de contratos con
   `status != "registrado"` (los `registrado` todavía no tienen bitácora ni
-  estimaciones que seguir), reutilizando `GET /api/contracts/` — sin
+  estimaciones que seguir), reutilizando `GET /api/contratos/` — sin
   endpoint de lista nuevo. Link a `/seguimiento/{id}`.
 - `seguimiento/[id]/page.tsx` (nuevo): tarjetas de resumen financiero +
   gráfico de Curva S + lista de notas de Bitácora con

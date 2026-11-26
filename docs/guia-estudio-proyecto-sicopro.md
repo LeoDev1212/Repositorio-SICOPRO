@@ -110,6 +110,7 @@ Una app Django agrupa una parte del dominio. En general sus archivos siguen este
 #### Carpetas adicionales de `users/`
 
 - `management/commands/seed_users.py`: comando de Django para crear usuarios de demostración si se habilita expresamente la variable del entorno.
+- `management/commands/seed_demo_data.py`: agrega un escenario de obra ficticio, con contrato activo, documentación de prueba, catálogo, bitácora y estimaciones; exige `SEED_DEMO_DATA=true` y no reemplaza registros existentes.
 - `authentication.py`: lee JWT desde cookie y verifica CSRF.
 - `permissions.py`: permisos basados en rol y filtrado por asignación de contrato.
 - `utils.py`: utilidades de dominio relacionadas con usuarios/actores.
@@ -298,11 +299,21 @@ Los nombres `[id]` son segmentos dinámicos: por ejemplo `[id]/page.tsx` muestra
 
 El `backend/entrypoint.sh` espera a PostgreSQL, aplica migraciones, carga usuarios demo solo cuando se habilita la variable correspondiente y arranca Django. El contenedor de frontend corre el servidor de desarrollo. Los comandos exactos de arranque están en README.
 
+Para agregar el escenario de obra completo manualmente, con Docker levantado, `DEBUG=True` y `SEED_DEMO_DATA=true`:
+
+```bash
+docker compose exec -T backend python manage.py seed_demo_data
+```
+
+El comando es aditivo e idempotente: crea lo que falta y no borra ni reinicia datos. `DEMO-OBRA-001` queda activo, con expediente demostrativo, una estimación firmada/pagada, otra en borrador con evidencia generada y bitácora; `DEMO-OBRA-002` queda registrado sin expediente completo para mostrar por qué no se activa. Los documentos e imágenes son ficticios, no evidencia real. Para iniciar sesión, usa los correos `dependencia@gacm.mx`, `residente@gacm.mx`, `superintendente@gacm.mx`, `supervision@gacm.mx`, `finanzas@gacm.mx` o las cuentas secundarias `residente.demo2@example.test`, `superintendente.demo2@example.test` y `supervision.demo2@example.test`. La contraseña corresponde al valor local de `DEFAULT_USER_PASSWORD`; no la publiques ni la pegues en documentación. La base de datos se comparte entre las cuentas, pero el backend limita los contratos visibles/operables según el rol y la asignación.
+
+Para recorrerlo en el frontend local (normalmente `http://localhost:3000`), inicia sesión como Superintendente y abre **Estimaciones** para revisar el borrador del mes 2 y su evidencia; al presentarlo, cambia a Residente para aprobarlo y después inicia sesión como Residente, Superintendente y Supervisión para completar las firmas. En **Seguimiento** y **Bitácora** puedes ver el avance derivado y las notas del contrato activo. Inicia sesión como `residente.demo2@example.test` para comprobar que solo ve el contrato que tiene asignado, aunque esté incompleto. Cierra sesión al cambiar de cuenta; cada cuenta conserva su propio rol y alcance.
+
 Los volúmenes no son archivos normales del repo: `postgres_data` contiene datos y los volúmenes frontend contienen dependencias/cache. `backend/media/` contiene subidas locales. Antes de copiar el proyecto para Gemini, no metas bases de datos, media privada, `.env`, claves ni credenciales.
 
 ## 7. Pruebas y estado de verificación
 
-- `backend/users/tests.py`: autenticación JWT por cookie y validación CSRF.
+- `backend/users/tests.py`: autenticación JWT por cookie, validación CSRF e idempotencia/guardas del sembrado demo.
 - `backend/estimaciones/tests.py`: cambiar pago con rol Finanzas, negar otro rol y rechazar estimación no firmada.
 - Otros flujos tienen reglas documentadas y algunas evidencias históricas en `docs/`, pero no se debe confundir un plan o una corrida pasada con una suite automatizada que corra en cada cambio.
 - Comandos recomendados cuando Docker está arriba:

@@ -154,7 +154,7 @@ Por ello, una estimación accede a sus conceptos ejecutados con `estimacion.conc
 
 #### Reportes frente a Bitácora
 
-SICOPRO sí tiene una sección de reportes/seguimiento, pero no es una app independiente ni genera reportes PDF, reportes diarios ni exportaciones. Se implementa como una acción derivada `GET /api/contracts/{id}/seguimiento/` en `ContractViewSet`. El frontend consume esta ruta en `/seguimiento` y `/seguimiento/{id}`, y presenta:
+SICOPRO sí tiene una sección de seguimiento, pero no es una app independiente ni genera reportes PDF, reportes diarios ni exportaciones. El backend expone la acción derivada `GET /api/contratos/{id}/seguimiento/` en `ContractViewSet`. El frontend consume esta ruta en `/seguimiento` y `/seguimiento/{id}`, y presenta:
 
 - monto vigente y ejecutado;
 - saldo y porcentaje de avance financiero;
@@ -339,7 +339,7 @@ Los nombres son los campos del modelo Django. `FK` significa llave foránea; `1:
 
 ## 7. Diagrama de clases (Mermaid)
 
-Copia el contenido del bloque en [Mermaid Live Editor](https://mermaid.live). El diagrama muestra las entidades y asociaciones centrales; no reemplaza el diccionario de campos.
+Copia el contenido del bloque en [Mermaid Live Editor](https://mermaid.live). El diagrama muestra entidades y asociaciones del dominio, no cada columna. Los atributos usan `-` como decisión de diseño para indicar estado encapsulado; esto no significa que Python/Django impida el acceso directo a los campos del modelo.
 
 ```mermaid
 classDiagram
@@ -466,8 +466,8 @@ classDiagram
         -fecha
     }
 
-    Contratista "1" <-- "0..*" Persona : empresa contratista
-    EmpresaSupervision "1" <-- "0..*" Persona : empresa supervisora
+    Contratista "0..1" <-- "0..*" Persona : empresa contratista
+    EmpresaSupervision "0..1" <-- "0..*" Persona : empresa supervisora
     User "0..1" <-- "0..1" Persona : cuenta
     Contratista "1" <-- "0..*" Contract : contratista
     EmpresaSupervision "0..1" <-- "0..*" Contract : supervisa
@@ -476,26 +476,46 @@ classDiagram
     Persona "0..1" <-- "0..*" Contract : superintendente
     User "1" <-- "0..*" Contract : creado por
     Contract "1" --> "0..*" ContractDocument : documentos
-    Contract "1" --> "0..*" ConceptoCatalogo : catalogo
+    ContractDocument "0..1" --> "0..1" ContractDocument : version anterior / nueva
+    User "1" <-- "0..*" ContractDocument : subido por
+    Contract "1" o-- "0..*" ConceptoCatalogo : catalogo
     ConceptoCatalogo "1" --> "0..*" ProgramaConceptoMes : programa
     Contract "1" --> "0..*" Garantia : garantias
     Contract "1" --> "0..1" Anticipo : anticipo
     Contract "1" --> "0..*" ConvenioModificatorio : convenios
+    User "1" <-- "0..*" ConvenioModificatorio : creado por
+    User "0..1" <-- "0..*" ConvenioModificatorio : aprobado por
     ConvenioModificatorio "1" --> "0..*" ConvenioModificatorioConcepto : ajustes
     ConceptoCatalogo "1" <-- "0..*" ConvenioModificatorioConcepto : concepto
     Contract "1" --> "0..*" Estimacion : estimaciones
+    User "1" <-- "0..*" Estimacion : creado por
     Estimacion "1" *-- "0..*" EstimacionConcepto : contiene líneas ejecutadas
     ConceptoCatalogo "1" <-- "0..*" EstimacionConcepto : concepto asociado
     EstimacionConcepto "1" --> "0..*" GeneradorElemento : mediciones
     EstimacionConcepto "1" --> "0..*" EvidenciaFotografica : evidencia
     Estimacion "1" --> "0..*" Firma : firmas
+    User "1" <-- "0..*" Firma : firmante
     Estimacion "1" --> "0..*" EstimacionEvento : historial
+    User "1" <-- "0..*" EstimacionEvento : actor
     Contract "1" --> "0..1" Bitacora : bitacora
+    User "1" <-- "0..*" Bitacora : abierta por
+    User "0..1" <-- "0..*" Bitacora : cerrada por
     Bitacora "1" --> "0..*" NotaBitacora : notas
     User "1" <-- "0..*" NotaBitacora : autor
+    NotaBitacora "0..1" <-- "0..*" NotaBitacora : nota de referencia
+    Estimacion "0..1" <-- "0..*" NotaBitacora : estimacion relacionada
+    Cierre "0..1" <-- "0..*" NotaBitacora : cierre relacionado
     Contract "1" --> "0..*" Suspension : suspensiones
+    User "1" <-- "0..*" Suspension : registrada por
+    User "0..1" <-- "0..*" Suspension : resuelta por
     Contract "1" --> "0..*" Cierre : cierres
+    Suspension "0..1" <-- "0..*" Cierre : suspension origen
+    Estimacion "0..1" <-- "0..*" Cierre : estimacion liquidacion
+    User "1" <-- "0..*" Cierre : iniciado por
+    User "0..1" <-- "0..*" Cierre : notificado por
+    User "0..1" <-- "0..*" Cierre : finiquitado por
     Cierre "1" --> "0..*" CierreEvento : historial
+    User "1" <-- "0..*" CierreEvento : actor
     User "1" <-- "0..*" Notificacion : destinatario
     User "0..1" <-- "0..*" AuditoriaEvento : actor
 ```
@@ -507,20 +527,21 @@ flowchart LR
     PersonaUsuario[Usuario por rol]
     subgraph Frontend[Frontend - Next.js y TypeScript]
         Vistas[Páginas y módulos]
+        SeguimientoUI[Seguimiento y reportes derivados - Curva S y resumen]
         ClienteAPI[Cliente API y manejo de errores]
         Cookies[Cookies JWT y token CSRF]
         Vistas --> ClienteAPI
+        SeguimientoUI --> ClienteAPI
         Cookies --> ClienteAPI
     end
     subgraph Backend[Backend - Django REST Framework]
         Router[Rutas API]
         Auth[Autenticacion JWT y permisos por rol]
         Middleware[Middleware de auditoria]
-        Contratos[Contratos]
+        Contratos[Contratos y acción seguimiento en ContractViewSet]
         Documentos[Documentacion y convenios]
         Estimaciones[Estimaciones y firmas]
         Bitacora[Bitacora]
-        Reportes[Reportes y seguimiento derivado]
         Cierre[Cierre y suspension]
         Notificaciones[Notificaciones y servicios]
         Auditoria[Consulta de auditoria]
@@ -529,17 +550,14 @@ flowchart LR
         Auth --> Documentos
         Auth --> Estimaciones
         Auth --> Bitacora
-        Auth --> Reportes
         Auth --> Cierre
         Auth --> Notificaciones
         Auth --> Auditoria
         Middleware -. registra mutaciones .-> Auditoria
         Estimaciones --> Notificaciones
         Cierre --> Notificaciones
-        Reportes -. lee datos agregados .-> Contratos
-        Reportes -. lee .-> Documentos
-        Reportes -. lee .-> Estimaciones
-        Reportes -. filtra avances e incidencias .-> Bitacora
+        Contratos -. acción de lectura agrega .-> Documentos
+        Contratos -. acción de lectura agrega .-> Estimaciones
     end
     subgraph Persistencia[Persistencia]
         DB[(PostgreSQL)]
@@ -547,6 +565,8 @@ flowchart LR
     end
     PersonaUsuario --> Frontend
     ClienteAPI <-->|HTTP JSON y archivos; cookie y CSRF| Router
+    ClienteAPI -. GET seguimiento .-> Contratos
+    ClienteAPI -. lee notas avance/incidencia .-> Bitacora
     Contratos --> DB
     Documentos --> DB
     Estimaciones --> DB

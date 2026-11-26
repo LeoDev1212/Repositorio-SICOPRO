@@ -43,7 +43,7 @@ Contrato `GACM-INTEG-20260828`, recorrido completo como 5 roles distintos:
    bandera `Estimacion.pagada` en la revisión de alcance del 2026-11-02).
 9. Verificación cruzada: **Notificaciones** (Dependencia/Finanzas/
    Superintendente recibieron las suyas), **Seguimiento**
-   (`GET /api/contracts/<id>/seguimiento/` devuelve una Curva S con datos
+   (`GET /api/contratos/<id>/seguimiento/` devuelve una Curva S con datos
    reales), **Auditoría** (Dependencia puede leer el log filtrado,
    Residente recibe 403 al intentarlo).
 
