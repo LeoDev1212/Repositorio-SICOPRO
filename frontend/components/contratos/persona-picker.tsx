@@ -277,7 +277,7 @@ export function PersonaPicker({
           <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 font-mono text-sm">
             <span className="flex-1 truncate">{tempPassword}</span>
             <Button type="button" variant="ghost" size="icon-sm" onClick={copyPassword}>
-              {copied ? <Check className="text-green-600" /> : <Copy />}
+              {copied ? <Check className="text-primary" /> : <Copy />}
             </Button>
           </div>
           <DialogFooter>

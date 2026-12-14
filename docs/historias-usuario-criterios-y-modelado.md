@@ -171,6 +171,56 @@ No se encontró una exportación PDF ni un modelo/dominio “Reporte” o “Rep
 
 Los nombres son los campos del modelo Django. `FK` significa llave foránea; `1:1` relación uno a uno; `PK` es llave primaria generada por Django. Los tipos `Char`, `Text`, `Date`, `DateTime`, `Decimal`, `Bool`, `Int`, `File`, `JSON` y `IP` corresponden respectivamente a texto corto, texto largo, fecha, fecha-hora, decimal fijo, booleano, entero, archivo, JSON y dirección IP. Los campos con valores calculados/read-only se indican como tales.
 
+### Diccionario de datos principal (entidades núcleo)
+
+Esta tabla resume los datos esenciales para explicar el sistema. Es una tabla Markdown normal, no Mermaid: puedes copiarla a este documento o a Word. El diccionario detallado que sigue documenta también las entidades secundarias y los campos adicionales.
+
+| Entidad | Campo | Tipo | Llave / regla | Descripción |
+|---|---|---|---|---|
+| `users.User` | `id` | BigAutoField | PK | Identificador generado por Django. |
+| `users.User` | `email` | EmailField | Único, obligatorio | Correo e identificador para iniciar sesión. |
+| `users.User` | `role` | CharField(20) | Obligatorio; valor de catálogo | Rol: dependencia, residente, superintendente, supervision o finanzas. |
+| `users.User` | `initials` | CharField(4) | Opcional | Iniciales que se muestran en la interfaz. |
+| `users.Persona` | `id` | BigAutoField | PK | Identificador de la persona participante. |
+| `users.Persona` | `nombre` | CharField(255) | Obligatorio | Nombre de la persona. |
+| `users.Persona` | `rfc` | CharField(13) | Obligatorio | RFC ficticio de la persona. |
+| `users.Persona` | `telefono`, `correo` | CharField(20), EmailField | Opcionales | Datos de contacto, respectivamente. |
+| `users.Persona` | `user` | OneToOne FK a `User` | Nullable | Cuenta asociada, si la persona tiene acceso al sistema. |
+| `contracts.Contract` | `id` | BigAutoField | PK | Identificador generado. |
+| `contracts.Contract` | `no_contrato` | CharField(50) | Único, obligatorio | Número del contrato. |
+| `contracts.Contract` | `monto` | Decimal(14,2) | Obligatorio | Monto original del contrato. |
+| `contracts.Contract` | `plazo_dias` | PositiveIntegerField | Obligatorio | Plazo original en días. |
+| `contracts.Contract` | `fecha_inicio`, `fecha_termino` | DateField | Obligatorios; término calculado al guardar | Fechas contractuales de inicio y término. |
+| `contracts.Contract` | `status` | CharField(20) | Catálogo de estados | Estado: registrado, activo, en_cierre o cerrado. |
+| `contracts.Contract` | `contratista`, `residente`, `creado_por` | FK | Obligatorias | Empresa contratista, persona residente y usuario que registró el contrato. |
+| `contracts.Contract` | `supervisor`, `superintendente`, `empresa_supervision` | FK | Opcionales | Personal y empresa de supervisión asignados. |
+| `documentos.ConceptoCatalogo` | `id` | BigAutoField | PK | Identificador generado. |
+| `documentos.ConceptoCatalogo` | `contrato` | FK a `Contract` | Obligatoria | Contrato propietario del concepto. |
+| `documentos.ConceptoCatalogo` | `clave` | CharField(50) | Única dentro del contrato | Clave de identificación del concepto. |
+| `documentos.ConceptoCatalogo` | `descripcion`, `unidad` | CharField(500), CharField(20) | Obligatorios | Descripción y unidad de medición, respectivamente. |
+| `documentos.ConceptoCatalogo` | `cantidad`, `precio_unitario` | Decimal(14,3), Decimal(14,2) | Positivos | Cantidad autorizada original y precio unitario. |
+| `documentos.ConceptoCatalogo` | `importe` | Decimal(16,2) | Calculado al guardar | Resultado de cantidad por precio unitario. |
+| `documentos.ProgramaConceptoMes` | `id` | BigAutoField | PK | Identificador generado. |
+| `documentos.ProgramaConceptoMes` | `concepto` | FK a `ConceptoCatalogo` | Obligatoria | Concepto al que se programa la cantidad mensual. |
+| `documentos.ProgramaConceptoMes` | `mes`, `cantidad_programada` | PositiveIntegerField, Decimal(14,3) | Combinación concepto/mes única | Mes de programa y cantidad prevista. |
+| `estimaciones.Estimacion` | `id` | BigAutoField | PK | Identificador generado. |
+| `estimaciones.Estimacion` | `contrato`, `creado_por` | FK | Obligatorias | Contrato estimado y usuario que creó la estimación. |
+| `estimaciones.Estimacion` | `numero`, `mes_programa` | PositiveIntegerField | Número único por contrato | Consecutivo de estimación y mes al que corresponde. |
+| `estimaciones.Estimacion` | `periodo_inicio`, `periodo_fin` | DateField | Obligatorios | Periodo cubierto por la estimación. |
+| `estimaciones.Estimacion` | `status`, `pagada` | CharField(25), BooleanField | Estado de catálogo; pagada inicia en falso | Etapa del flujo y marca de pago. |
+| `estimaciones.Estimacion` | `importe_neto` | Decimal calculado | Propiedad; no es columna | Importe después de IVA, amortizaciones y deducciones. |
+| `estimaciones.EstimacionConcepto` | `id` | BigAutoField | PK | Identificador de la línea. |
+| `estimaciones.EstimacionConcepto` | `estimacion`, `concepto` | FK a `Estimacion`, FK a `ConceptoCatalogo` | Pareja única por estimación | Conecta una estimación con un concepto ejecutado. |
+| `estimaciones.EstimacionConcepto` | `cantidad_ejecutada`, `cantidad_acumulada_anterior` | Decimal(14,3) | La acumulada anterior es de solo lectura | Cantidad ejecutada en el periodo y cantidad reconocida previamente. |
+| `estimaciones.EstimacionConcepto` | `precio_unitario`, `importe` | Decimal(14,2), Decimal(16,2) | Precio es snapshot; importe calculado | Precio guardado para esta línea e importe de la ejecución. |
+| `bitacora.Bitacora` | `id` | BigAutoField | PK | Identificador generado. |
+| `bitacora.Bitacora` | `contrato` | OneToOne FK a `Contract` | Obligatoria; una bitácora como máximo por contrato | Contrato al que pertenece la bitácora. |
+| `bitacora.Bitacora` | `estado`, `fecha_apertura`, `fecha_cierre` | CharField(10), DateField | Cierre opcional | Estado y fechas de apertura/cierre. |
+| `bitacora.NotaBitacora` | `id` | BigAutoField | PK | Identificador generado. |
+| `bitacora.NotaBitacora` | `bitacora`, `autor` | FK | Obligatorias | Bitácora que contiene la nota y usuario que la registra. |
+| `bitacora.NotaBitacora` | `numero` | PositiveIntegerField | Único dentro de la bitácora | Consecutivo de la nota. |
+| `bitacora.NotaBitacora` | `clasificacion`, `descripcion` | CharField(15), TextField | Obligatorios | Tipo de nota y su contenido. |
+
 ### Usuarios y asignaciones
 
 | Entidad | Campo | Tipo | Significado / restricción |

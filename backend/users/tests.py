@@ -103,3 +103,11 @@ class SeedDemoDataCommandTests(TestCase):
     def test_command_refuses_to_run_outside_debug_mode(self):
         with self.assertRaises(CommandError):
             call_command("seed_demo_data", stdout=StringIO())
+
+    @override_settings(DEBUG=False, DEMO_MODE=True)
+    def test_command_allows_explicit_hosted_demo_mode(self):
+        with tempfile.TemporaryDirectory() as media_root:
+            with self.settings(MEDIA_ROOT=media_root):
+                call_command("seed_demo_data", stdout=StringIO())
+
+        self.assertEqual(Contract.objects.filter(no_contrato__startswith="DEMO-OBRA-").count(), 2)

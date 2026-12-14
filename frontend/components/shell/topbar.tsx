@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, LogOut } from "lucide-react";
+import { Bell, ChevronRight, LogOut } from "lucide-react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { ContextualGuide } from "@/components/shell/contextual-guide";
 import { apiFetch } from "@/lib/api";
 import { ROLE_LABELS } from "@/lib/roles";
 import { NAV_ITEMS } from "@/lib/nav";
@@ -78,14 +79,32 @@ export function Topbar() {
       <SidebarTrigger />
       <Separator orientation="vertical" className="h-7" />
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-foreground">
-          {activeItem?.title ?? "Panel"}
-        </p>
+        <nav aria-label="Ruta de navegación" className="flex min-w-0 items-center gap-1 text-sm">
+          {pathname === "/contratos" ? (
+            <span aria-current="page" className="truncate font-semibold text-foreground">
+              Inicio
+            </span>
+          ) : (
+            <>
+              <Link
+                href="/contratos"
+                className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Inicio
+              </Link>
+              <ChevronRight className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span aria-current="page" className="truncate font-semibold text-foreground">
+                {activeItem?.title ?? "Panel"}
+              </span>
+            </>
+          )}
+        </nav>
         <p className="hidden truncate font-mono text-[10px] uppercase text-muted-foreground sm:block">
           {me ? ROLE_LABELS[me.role] : ""} / SICOPRO
         </p>
       </div>
       <div className="ml-auto flex items-center gap-3">
+        <ContextualGuide pathname={pathname} role={me?.role ?? null} />
         {me ? <NotificacionesBell /> : null}
         {me ? (
           <DropdownMenu>

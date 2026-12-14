@@ -68,6 +68,7 @@ Documentación de diseño, reglas de negocio, decisiones y pruebas:
 | `prueba-integracion.md` | Evidencia histórica de recorrido integral; consultar fecha y alcance antes de tomarla como prueba actual. |
 | `historias-usuario-criterios-y-modelado.md` | Historias, criterios, matriz de aceptación, diccionario y diagramas de clases/arquitectura. |
 | `guia-estudio-proyecto-sicopro.md` | Esta explicación general y el prompt reutilizable para Gemini. |
+| `despliegue-demo-publica.md` | Preparación de una instancia ficticia y temporal para revisión externa. |
 
 ## 3. Backend, explicado desde Django
 

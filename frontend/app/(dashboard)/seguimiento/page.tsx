@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { TrendingUp } from "lucide-react";
+import { ChevronRight, TrendingUp } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/shell/empty-state";
+import { InlineError } from "@/components/shell/inline-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -36,9 +37,9 @@ export default function SeguimientoPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
+      <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight">Seguimiento</h1>
-        <p className="text-muted-foreground">
+        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
           Curva S, avance financiero y notas de avance/incidencia por contrato.
         </p>
       </div>
@@ -46,7 +47,9 @@ export default function SeguimientoPage() {
       <Card>
         <CardContent className="p-0">
           {error ? (
-            <p className="p-6 text-sm text-destructive">{error}</p>
+            <div className="p-4 sm:p-6">
+              <InlineError>{error}</InlineError>
+            </div>
           ) : contratos === null ? (
             <div className="space-y-3 p-6">
               <Skeleton className="h-8 w-full" />
@@ -58,41 +61,72 @@ export default function SeguimientoPage() {
               eyebrow="Avance de obra"
               title="Sin contratos en seguimiento"
               description="Los contratos activos aparecerán aquí con su avance programado y real, resumen financiero y curva S."
+              action={
+                <Button variant="outline" nativeButton={false} render={<Link href="/contratos" />}>
+                  Ver contratos
+                </Button>
+              }
             />
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Contrato</TableHead>
-                  <TableHead>Objeto</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead className="text-right">Ver</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="grid gap-3 p-3 lg:hidden">
                 {contratos.map((contrato) => (
-                  <TableRow key={contrato.id}>
-                    <TableCell className="font-medium">{contrato.no_contrato}</TableCell>
-                    <TableCell className="max-w-md truncate">{contrato.objeto}</TableCell>
-                    <TableCell>
+                  <Link
+                    key={contrato.id}
+                    href={`/seguimiento/${contrato.id}`}
+                    className="group flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-background p-4 shadow-sm transition-colors hover:border-primary/30 hover:bg-muted/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{contrato.no_contrato}</p>
+                      <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">
+                        {contrato.objeto}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-2">
                       <Badge variant={STATUS_VARIANTS[contrato.status]}>
                         {STATUS_LABELS[contrato.status]}
                       </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        nativeButton={false}
-                        render={<Link href={`/seguimiento/${contrato.id}`} />}
-                      >
-                        Ver
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                      <ChevronRight className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+                    </div>
+                  </Link>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+              <div className="hidden lg:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Contrato</TableHead>
+                      <TableHead>Objeto</TableHead>
+                      <TableHead>Estado</TableHead>
+                      <TableHead className="text-right">Ver</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {contratos.map((contrato) => (
+                      <TableRow key={contrato.id}>
+                        <TableCell className="font-medium">{contrato.no_contrato}</TableCell>
+                        <TableCell className="max-w-md truncate">{contrato.objeto}</TableCell>
+                        <TableCell>
+                          <Badge variant={STATUS_VARIANTS[contrato.status]}>
+                            {STATUS_LABELS[contrato.status]}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            nativeButton={false}
+                            render={<Link href={`/seguimiento/${contrato.id}`} />}
+                          >
+                            Ver
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

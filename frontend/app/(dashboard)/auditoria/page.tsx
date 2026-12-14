@@ -51,6 +51,10 @@ function buildQuery(filtros: { modulo: string; accion: string; actor: string; ex
   return qs ? `/auditoria/?${qs}` : "/auditoria/";
 }
 
+function resultadoLabel(evento: Pick<AuditoriaEvento, "exitosa" | "status_code">) {
+  return `${evento.exitosa ? "Exitosa" : "Fallida"} (${evento.status_code})`;
+}
+
 export default function AuditoriaPage() {
   const [modulo, setModulo] = useState("");
   const [accion, setAccion] = useState("");
@@ -184,7 +188,7 @@ export default function AuditoriaPage() {
                     </TableCell>
                     <TableCell>
                       <Badge variant={evento.exitosa ? "default" : "destructive"}>
-                        {evento.status_code}
+                        {resultadoLabel(evento)}
                       </Badge>
                     </TableCell>
                   </TableRow>
@@ -235,7 +239,7 @@ export default function AuditoriaPage() {
               <div>
                 <p className="text-xs uppercase text-muted-foreground">Resultado</p>
                 <Badge variant={seleccionado.exitosa ? "default" : "destructive"}>
-                  {seleccionado.status_code}
+                  {resultadoLabel(seleccionado)}
                 </Badge>
               </div>
               {seleccionado.ip ? (

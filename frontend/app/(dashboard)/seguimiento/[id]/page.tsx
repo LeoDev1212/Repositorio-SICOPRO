@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { InlineError } from "@/components/shell/inline-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CurvaSChart } from "@/components/seguimiento/curva-s-chart";
 import { apiFetch } from "@/lib/api";
@@ -20,9 +21,9 @@ const CLASIFICACIONES_SEGUIMIENTO = new Set(["avance", "incidencia"]);
 
 function Estadistica({ label, valor }: { label: string; valor: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-lg font-semibold">{valor}</p>
+      <p className="break-words text-lg font-semibold tabular-nums">{valor}</p>
     </div>
   );
 }
@@ -71,18 +72,18 @@ export default function SeguimientoDetallePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-start gap-3 sm:items-center">
         <Button variant="ghost" size="icon" nativeButton={false} render={<Link href="/seguimiento" />}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-semibold tracking-tight">
             {contrato ? contrato.no_contrato : <Skeleton className="h-7 w-40" />}
           </h1>
           {contrato ? (
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <span>{contrato.objeto}</span>
-              <Badge variant={STATUS_VARIANTS[contrato.status]}>
+            <div className="flex min-w-0 flex-col items-start gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center">
+              <span className="min-w-0 break-words leading-5 sm:line-clamp-1">{contrato.objeto}</span>
+              <Badge className="shrink-0" variant={STATUS_VARIANTS[contrato.status]}>
                 {STATUS_LABELS[contrato.status]}
               </Badge>
             </div>
@@ -90,7 +91,7 @@ export default function SeguimientoDetallePage() {
         </div>
       </div>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <InlineError>{error}</InlineError> : null}
 
       {!seguimiento && !error ? (
         <div className="space-y-3">
@@ -105,7 +106,7 @@ export default function SeguimientoDetallePage() {
             <CardHeader>
               <CardTitle>Avance financiero</CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            <CardContent className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
               <Estadistica
                 label="Monto vigente"
                 valor={formatMoney(seguimiento.resumen.monto_vigente)}

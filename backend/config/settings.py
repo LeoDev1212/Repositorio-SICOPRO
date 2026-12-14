@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
+    "storages",
     "users",
     "contracts",
     "documentos",
@@ -50,6 +51,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "auditoria.middleware.AuditoriaMiddleware",
 ]
+
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "config.urls"
 
@@ -79,6 +83,7 @@ DATABASES = {
         "PASSWORD": config("DB_PASSWORD", default="gacm"),
         "HOST": config("DB_HOST", default="localhost"),
         "PORT": config("DB_PORT", default="5432"),
+        "OPTIONS": {"sslmode": config("DB_SSLMODE", default="prefer")},
     }
 }
 
@@ -97,11 +102,60 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 FILE_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50 MB, ver documentos/serializers.py
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+R2_BUCKET_NAME = config("R2_BUCKET_NAME", default="")
+R2_ENDPOINT_URL = config("R2_ENDPOINT_URL", default="")
+R2_ACCESS_KEY_ID = config("R2_ACCESS_KEY_ID", default="")
+R2_SECRET_ACCESS_KEY = config("R2_SECRET_ACCESS_KEY", default="")
+R2_STORAGE_CONFIG = {
+    "R2_BUCKET_NAME": R2_BUCKET_NAME,
+    "R2_ENDPOINT_URL": R2_ENDPOINT_URL,
+    "R2_ACCESS_KEY_ID": R2_ACCESS_KEY_ID,
+    "R2_SECRET_ACCESS_KEY": R2_SECRET_ACCESS_KEY,
+}
+
+if any(R2_STORAGE_CONFIG.values()):
+    missing_r2_settings = [
+        key for key, value in R2_STORAGE_CONFIG.items() if not value
+    ]
+    if missing_r2_settings:
+        raise ImproperlyConfigured(
+            "Configura todas las variables R2 para almacenamiento: "
+            + ", ".join(missing_r2_settings)
+        )
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": R2_ACCESS_KEY_ID,
+            "secret_key": R2_SECRET_ACCESS_KEY,
+            "bucket_name": R2_BUCKET_NAME,
+            "endpoint_url": R2_ENDPOINT_URL,
+            "region_name": "auto",
+            "addressing_style": "path",
+            "querystring_auth": True,
+            "querystring_expire": 300,
+            "file_overwrite": False,
+        },
+    }
+
+DEMO_MODE = config("DEMO_MODE", default=False, cast=bool)
+if not DEBUG and not R2_BUCKET_NAME:
+    raise ImproperlyConfigured(
+        "Configura R2_BUCKET_NAME para usar almacenamiento persistente fuera de DEBUG."
+    )
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -146,11 +200,12 @@ CSRF_HEADER_NAME = "HTTP_X_CSRFTOKEN"
 SESSION_COOKIE_SECURE = not DEBUG
 
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=True, cast=bool)
     SECURE_HSTS_SECONDS = config("SECURE_HSTS_SECONDS", default=31536000, cast=int)
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
-# Demo/test data seeding is opt-in — entrypoint.sh only runs seed commands
-# when this is true, so the container is safe to point at a real database.
+# Demo/test data seeding is opt-in. In production it also requires DEMO_MODE,
+# which should only be enabled for an isolated database with fictitious data.
 SEED_DEMO_DATA = config("SEED_DEMO_DATA", default=False, cast=bool)

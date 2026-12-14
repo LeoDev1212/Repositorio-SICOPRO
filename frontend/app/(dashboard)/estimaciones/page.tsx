@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Plus, Receipt } from "lucide-react";
+import { ChevronRight, Loader2, Plus, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { EmptyState } from "@/components/shell/empty-state";
+import { InlineError } from "@/components/shell/inline-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -177,7 +178,9 @@ export default function EstimacionesPage() {
       <Card>
         <CardContent className="p-0">
           {error ? (
-            <p className="p-6 text-sm text-destructive">{error}</p>
+            <div className="p-4 sm:p-6">
+              <InlineError>{error}</InlineError>
+            </div>
           ) : estimaciones === null ? (
             <div className="space-y-3 p-6">
               <Skeleton className="h-8 w-full" />
@@ -191,45 +194,77 @@ export default function EstimacionesPage() {
               description="Las estimaciones aparecerán aquí cuando se registren para contratos asignados. El estado muestra su avance de revisión, firma y pago."
             />
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>No.</TableHead>
-                  <TableHead>Mes</TableHead>
-                  <TableHead>Periodo</TableHead>
-                  <TableHead>Importe bruto</TableHead>
-                  <TableHead>Estatus</TableHead>
-                  <TableHead className="text-right">Ver</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="grid gap-3 p-3 lg:hidden">
                 {estimaciones.map((estimacion) => (
-                  <TableRow key={estimacion.id}>
-                    <TableCell className="font-medium">{estimacion.numero}</TableCell>
-                    <TableCell>{estimacion.mes_programa}</TableCell>
-                    <TableCell>
-                      {formatDate(estimacion.periodo_inicio)} — {formatDate(estimacion.periodo_fin)}
-                    </TableCell>
-                    <TableCell>{formatMoney(estimacion.importe_bruto)}</TableCell>
-                    <TableCell>
+                  <Link
+                    key={estimacion.id}
+                    href={`/estimaciones/${estimacion.id}`}
+                    className="group min-w-0 rounded-xl border bg-background p-4 shadow-sm transition-colors hover:border-primary/30 hover:bg-muted/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold">Estimación {estimacion.numero}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Periodo: {formatDate(estimacion.periodo_inicio)} — {formatDate(estimacion.periodo_fin)}
+                        </p>
+                      </div>
                       <Badge variant={ESTIMACION_STATUS_VARIANTS[estimacion.status]}>
                         {ESTIMACION_STATUS_LABELS[estimacion.status]}
                       </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        nativeButton={false}
-                        render={<Link href={`/estimaciones/${estimacion.id}`} />}
-                      >
-                        Ver
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3 text-sm">
+                      <span className="text-muted-foreground">Mes {estimacion.mes_programa}</span>
+                      <span className="flex items-center gap-1 font-semibold tabular-nums">
+                        {formatMoney(estimacion.importe_bruto)}
+                        <ChevronRight className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+                      </span>
+                    </div>
+                  </Link>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+              <div className="hidden lg:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>No.</TableHead>
+                      <TableHead>Mes</TableHead>
+                      <TableHead>Periodo</TableHead>
+                      <TableHead>Importe bruto</TableHead>
+                      <TableHead>Estatus</TableHead>
+                      <TableHead className="text-right">Ver</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {estimaciones.map((estimacion) => (
+                      <TableRow key={estimacion.id}>
+                        <TableCell className="font-medium">{estimacion.numero}</TableCell>
+                        <TableCell>{estimacion.mes_programa}</TableCell>
+                        <TableCell>
+                          {formatDate(estimacion.periodo_inicio)} — {formatDate(estimacion.periodo_fin)}
+                        </TableCell>
+                        <TableCell>{formatMoney(estimacion.importe_bruto)}</TableCell>
+                        <TableCell>
+                          <Badge variant={ESTIMACION_STATUS_VARIANTS[estimacion.status]}>
+                            {ESTIMACION_STATUS_LABELS[estimacion.status]}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            nativeButton={false}
+                            render={<Link href={`/estimaciones/${estimacion.id}`} />}
+                          >
+                            Ver
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

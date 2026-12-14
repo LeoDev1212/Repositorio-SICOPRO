@@ -32,6 +32,7 @@ propios; no comparte código con aquel.
 - [Roadmap](#roadmap-no-incluido-en-el-scaffold-inicial)
 - [Exportar el proyecto](#exportar-el-proyecto-para-revisión-en-otra-máquina)
 - [Antes de desplegar a producción](#antes-de-desplegar-a-producción)
+- [Demo pública temporal](docs/despliegue-demo-publica.md)
 
 ---
 

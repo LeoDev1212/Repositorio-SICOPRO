@@ -34,14 +34,14 @@ from users.models import Contratista, EmpresaSupervision, Persona, Role, User
 class Command(BaseCommand):
     help = (
         "Agrega un escenario académico ficticio y repetible. No actualiza ni elimina "
-        "registros existentes; requiere SEED_DEMO_DATA=true."
+        "registros existentes; requiere SEED_DEMO_DATA=true y DEBUG=true o DEMO_MODE=true."
     )
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not settings.DEBUG or not settings.SEED_DEMO_DATA:
+        if not (settings.DEBUG or settings.DEMO_MODE) or not settings.SEED_DEMO_DATA:
             raise CommandError(
-                "Este comando solo funciona con DEBUG y SEED_DEMO_DATA activos en desarrollo/demo."
+                "Este comando requiere DEBUG o DEMO_MODE, y SEED_DEMO_DATA activos."
             )
 
         call_command("seed_users", verbosity=0)

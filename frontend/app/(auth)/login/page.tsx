@@ -80,7 +80,7 @@ export default function LoginPage() {
       </aside>
 
       <main className="flex min-h-svh items-center justify-center px-5 py-10 sm:px-10">
-        <div className="w-full max-w-[400px]">
+        <div className="page-transition w-full max-w-[400px]">
           <div className="mb-10 flex items-center gap-3 md:hidden">
             <div className="grid size-10 place-items-center rounded-md bg-primary font-heading text-lg font-bold text-primary-foreground">
               <Construction className="size-5" aria-hidden="true" />
@@ -91,14 +91,34 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <Image
-            src="/SICOPRO.png"
-            alt="Logotipo de SICOPRO"
-            width={160}
-            height={160}
-            priority
-            className="mb-6 size-24 object-contain object-left"
-          />
+          <div className="group relative mb-8 w-fit">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/25 via-primary/10 to-transparent blur-2xl transition-opacity duration-500 group-hover:opacity-80"
+            />
+            <div className="relative grid aspect-video w-full max-w-[320px] place-items-center overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-white via-blue-50 to-sky-100 shadow-xl shadow-primary/10 ring-1 ring-white/80 transition-transform duration-300 group-hover:-translate-y-1">
+              <div
+                aria-hidden="true"
+                className="absolute -right-8 -top-8 size-28 rounded-full border border-primary/10"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-12 -left-10 size-32 rounded-full bg-primary/5 blur-xl"
+              />
+              <Image
+                src="/SICOPRO.gif"
+                alt="Logotipo animado de SICOPRO"
+                width={640}
+                height={360}
+                priority
+                unoptimized
+                className="relative z-10 size-full object-contain transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
+            <span className="absolute -bottom-3 right-4 z-20 rounded-full border border-white bg-primary px-3 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-primary-foreground shadow-md shadow-primary/20">
+              Obra pública
+            </span>
+          </div>
           <p className="font-mono text-[10px] uppercase text-primary">Acceso a plataforma</p>
           <h2 className="mt-2 font-heading text-3xl font-semibold tracking-normal text-foreground">
             Iniciar sesión

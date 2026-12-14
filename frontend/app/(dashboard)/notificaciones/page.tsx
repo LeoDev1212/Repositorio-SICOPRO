@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 
 import { EmptyState } from "@/components/shell/empty-state";
+import { InlineError } from "@/components/shell/inline-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -62,7 +63,9 @@ export default function NotificacionesPage() {
       <Card>
         <CardContent className="p-0">
           {error ? (
-            <p className="p-6 text-sm text-destructive">{error}</p>
+            <div className="p-4 sm:p-6">
+              <InlineError>{error}</InlineError>
+            </div>
           ) : notificaciones === null ? (
             <div className="space-y-3 p-6">
               <Skeleton className="h-10 w-full" />
