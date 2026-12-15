@@ -103,6 +103,7 @@ export default function ContratoDetallePage() {
   const contratoId = Number(params.id);
   const { me } = useAuth();
   const canEdit = me?.role === "residente";
+  const canEditDocuments = me?.role === "residente" || me?.role === "dependencia";
 
   const [contrato, setContrato] = useState<Contract | null>(null);
   const [resumen, setResumen] = useState<DocumentacionResumen | null>(null);
@@ -221,7 +222,7 @@ export default function ContratoDetallePage() {
           <TabAmortizacion contrato={contrato} canEdit={canEdit} onChange={reload} />
         </TabsContent>
         <TabsContent value="documentos" className="pt-4">
-          <TabDocumentos contrato={contrato} canEdit={canEdit} onChange={reload} />
+          <TabDocumentos contrato={contrato} canEdit={canEditDocuments} onChange={reload} />
         </TabsContent>
         <TabsContent value="convenios" className="pt-4">
           <TabConvenios contrato={contrato} />

@@ -141,7 +141,7 @@ objeto_id, código, IP, fecha) — sin payload que mostrar, por diseño.
 ## 5. Bug encontrado y corregido tras una prueba de integración (2026-08-28)
 
 Al correr una prueba de extremo a extremo del ciclo de vida completo de un
-contrato (ver `docs/prueba-integracion.md`), la verificación de que la
+contrato (ver `docs/operacion/prueba-integracion.md`), la verificación de que la
 acción `presentar` de una Estimación quedara en el log de Auditoría
 **falló en la primera corrida**. Investigando, `_resolver_modelo()` tenía
 un segundo bug simétrico al primero (§ya corregido antes de escribir este

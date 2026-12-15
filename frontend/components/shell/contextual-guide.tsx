@@ -262,12 +262,13 @@ function getGuide(pathname: string, role: Role | null): GuideContent {
     case "documentos":
       return {
         title: "Documentos",
-        description: "El repositorio central de documentos todavía está en desarrollo.",
+        description: "Consulta y administra los archivos de los contratos disponibles para tu rol.",
         steps: [
-          "Para revisar documentación de una obra, abre Contratos y selecciona el contrato.",
-          "Usa las pestañas de Catálogo, Programa, Garantías y Documentos disponibles en su detalle.",
-          "Las acciones de captura dependen de tu rol.",
+          "Filtra por contrato, bloque o nombre para localizar un archivo.",
+          "Abre un documento desde su enlace; el estado indica si está vigente o fue sustituido.",
+          "Dependencia y Residente pueden cargar o sustituir archivos; los demás roles consultan.",
         ],
+        note: "Cada contrato requiere un archivo vigente en cada bloque para poder activarse.",
       };
 
     case "notificaciones":

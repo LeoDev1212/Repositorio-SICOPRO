@@ -6,7 +6,7 @@
 > actualiza conforme se implementa cada fase.
 
 **Estado:** Fases 1-8 completas — módulo terminado. La Fase 8 (ventana de
-presentación, RN-EST-020/021) se desbloqueó con `docs/plan-bitacora.md`
+presentación, RN-EST-020/021) se desbloqueó con `docs/planeacion/plan-bitacora.md`
 (fases 1-4) y ya está implementada y probada contra el stack de Docker.
 Además, RN-EST-022 (retención "cinco al millar", Art. 191 RLOPSRM) se
 agregó tras revisar un proyecto de referencia externo — ver §9.2.
@@ -345,7 +345,7 @@ la implementación:
   como propiedades de `Contract` (`fecha_inicio_obra`, `mes_obra_actual`,
   `fecha_corte(mes)`, `ventana_presentacion_abierta` — ver
   `contracts/models.py`), todas derivadas de `contrato.bitacora.fecha_apertura`
-  (§7 de `plan-bitacora.md`). `presentar()` exige que la ventana esté abierta
+  (§7 de `docs/planeacion/plan-bitacora.md`). `presentar()` exige que la ventana esté abierta
   **y** que el contrato tenga bitácora — si no tiene bitácora todavía,
   `fecha_inicio_obra` es `None` y se bloquea con un mensaje explícito
   distinto ("no tiene bitácora abierta"), no con el mensaje genérico de
@@ -363,7 +363,7 @@ días`, `periodo_fin = fecha_base + mes_programa×30 − 1 días`. Misma
 convención de "mes de 30 días" que `ProgramaConceptoMes.clean()`.
 `fecha_base` es `contrato.bitacora.fecha_apertura` cuando el contrato ya
 tiene bitácora abierta, y cae a `contrato.fecha_inicio` si todavía no la
-tiene (verificado con ambos casos — ver `plan-bitacora.md` §11, Fase 4).
+tiene (verificado con ambos casos — ver `docs/planeacion/plan-bitacora.md` §11, Fase 4).
 Además, al presentar una estimación con bitácora abierta se genera
 automáticamente una nota de tipo `avance` en esa bitácora (RN-BIT-009) — ya
 no depende de que el Residente la registre a mano, como pedía el manual
@@ -506,7 +506,7 @@ validan el rol **y** la asignación antes de permitir el cambio (RN-EST-019).
 5. **Convenio Modificatorio** — `ConvenioModificatorio`/`ConvenioModificatorioConcepto` en `documentos`, `cantidad_vigente` en `ConceptoCatalogo`, ajuste de RN-EST-003. **Completada.**
 6. **Deducciones** — anticipo, fondo de garantía, penalizaciones, importe neto; integración con `Anticipo.monto_amortizado`.
 7. **Pago como bandera** — `Estimacion.pagada` editable por Finanzas al terminar las firmas; sin folio, referencia bancaria ni entidad de orden.
-8. **Ventana de presentación (RN-EST-020)** — **Completada.** El módulo Bitácora (fases 1-4, ver `docs/plan-bitacora.md`) provee `contrato.bitacora.fecha_apertura`; `Contract` gana las propiedades `fecha_inicio_obra`/`mes_obra_actual`/`fecha_corte()`/`ventana_presentacion_abierta` (§4.1); `presentar()` valida ventana + FIFO (RN-EST-020/021), y el chequeo de orden se removió de la creación (solo queda la unicidad de mes).
+8. **Ventana de presentación (RN-EST-020)** — **Completada.** El módulo Bitácora (fases 1-4, ver `docs/planeacion/plan-bitacora.md`) provee `contrato.bitacora.fecha_apertura`; `Contract` gana las propiedades `fecha_inicio_obra`/`mes_obra_actual`/`fecha_corte()`/`ventana_presentacion_abierta` (§4.1); `presentar()` valida ventana + FIFO (RN-EST-020/021), y el chequeo de orden se removió de la creación (solo queda la unicidad de mes).
 
 ### 8.1 Detalle de implementación por fase (2 a 7)
 
@@ -827,7 +827,7 @@ RN-GAR-001 solo se evalúa en el momento de guardar la `Garantia`. Pero un
 convenio de plazo aprobado *después* puede extender
 `fecha_termino_vigente` más allá de una garantía que ya existía y que sí
 era válida en su momento — el propio manual LOPSRM lo confirma como un
-caso real (`docs/manual_lopsrm.md` §3.7: "cuando un convenio implica
+caso real (`docs/referencia/manual_lopsrm.md` §3.7: "cuando un convenio implica
 aumento de monto o plazo, la garantía de cumplimiento debe ajustarse...
 el contratista debe ampliarla en 10 días naturales"). Un bloqueo al
 guardar no alcanza para este caso — nadie está guardando nada cuando se

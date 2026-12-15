@@ -32,7 +32,7 @@ propios; no comparte código con aquel.
 - [Roadmap](#roadmap-no-incluido-en-el-scaffold-inicial)
 - [Exportar el proyecto](#exportar-el-proyecto-para-revisión-en-otra-máquina)
 - [Antes de desplegar a producción](#antes-de-desplegar-a-producción)
-- [Demo pública temporal](docs/despliegue-demo-publica.md)
+- [Demo pública temporal](docs/operacion/despliegue-demo-publica.md)
 
 ---
 
@@ -138,39 +138,54 @@ Si pasa, `docker compose restart frontend` lo resuelve.
 ```
 SICOPRO/
 ├── backend/                 # Django REST Framework
-│   ├── config/               # settings, urls
-│   ├── users/                 # User (roles), Persona, Contratista, EmpresaSupervision,
-│   │                           # auth por cookies, framework de permisos
-│   └── contracts/             # Contract (registro, activación, estados)
+│   ├── config/               # Configuración, rutas raíz y puntos de entrada
+│   ├── users/                # Usuarios, roles, personas, autenticación y permisos
+│   ├── contracts/            # Contratos y asignaciones
+│   ├── documentos/           # Expediente, catálogo, programa y convenios
+│   ├── estimaciones/         # Estimaciones, conceptos, firmas y pagos
+│   ├── bitacora/             # Apertura, notas y cierre de bitácora
+│   ├── cierre/               # Cierre y rescisión de contratos
+│   ├── notificaciones/       # Notificaciones dentro de la plataforma
+│   └── auditoria/            # Registro de mutaciones de la API
 ├── frontend/                 # Next.js 16 (App Router) + TypeScript + Tailwind + shadcn/ui
 │   ├── app/(auth)/login/       # Login
-│   ├── app/(dashboard)/        # Shell con sidebar/topbar + módulos
-│   ├── components/shell/       # AppSidebar, Topbar, ComingSoon
-│   ├── lib/                    # api client, types, nav, roles
+│   ├── app/(dashboard)/        # Páginas por módulo; Next usa app/ para las rutas
+│   ├── components/             # UI compartida y componentes agrupados por módulo
+│   ├── hooks/                  # Hooks reutilizables
+│   ├── lib/                    # Cliente API, tipos, navegación y utilidades
 │   └── proxy.ts                # Gate de rutas por cookie de sesión
+├── docs/
+│   ├── academia/              # Guía de estudio e historias/criterios
+│   ├── planeacion/            # Planes por módulo
+│   ├── operacion/             # Integración y despliegue de demo
+│   └── referencia/            # Manual LOPSRM
 └── docker-compose.yml
 ```
+
+`frontend/node_modules/`, `frontend/.next/`, `frontend/cache/`,
+`backend/media/` y `backend/staticfiles/` son dependencias, cachés o archivos
+generados/subidos; no son módulos de código fuente ni deben reorganizarse.
 
 ---
 
 ## Módulos
 
 Todos los módulos del roadmap original están implementados (backend + frontend).
-Ver `docs/plan-*.md` para el diseño y las decisiones de cada uno.
+Ver `docs/planeacion/` para el diseño y las decisiones de cada uno.
 
 | Módulo | Estado | Plan |
 |---|---|---|
 | Contratos | Registro, documentación por bloques, activación. | — |
-| Documentación (catálogo, programa, garantías, anticipo, convenios modificatorios) | Completo. | `docs/plan-estimaciones.md` §2 |
-| Estimaciones | Completo: captura, generador N×L×A×H, evidencia fotográfica, flujo de firmas, deducciones e indicador de pago. | `docs/plan-estimaciones.md` |
-| Bitácora | Completo: apertura, notas con folio y cierre. Sin adjuntos por alcance académico. | `docs/plan-bitacora.md` |
-| Convenios Modificatorios | Completo, módulo propio (lista + detalle). | `docs/plan-estimaciones.md` §14 |
-| Notificaciones | Completo (sin correo/tiempo real — solo dentro de la plataforma). | `docs/plan-notificaciones.md` |
-| Cierre y Rescisión | Completo: las 7 fases (suspensión, terminación por cumplimiento, rescisión administrativa + inhabilitación, terminación anticipada, rescisión judicial). | `docs/plan-cierre.md` |
-| Seguimiento | Completo: Curva S (programado vs. real) y resumen financiero, sin app/modelo propio — una acción derivada en `ContractViewSet`. | `docs/plan-seguimiento.md` |
-| Auditoría | Completo: middleware que registra toda mutación de la API (exitosa o no) como metadato, sin payload. | `docs/plan-auditoria.md` |
+| Documentación (catálogo, programa, garantías, anticipo, convenios modificatorios) | Completo. | `docs/planeacion/plan-estimaciones.md` §2 |
+| Estimaciones | Completo: captura, generador N×L×A×H, evidencia fotográfica, flujo de firmas, deducciones e indicador de pago. | `docs/planeacion/plan-estimaciones.md` |
+| Bitácora | Completo: apertura, notas con folio y cierre. Sin adjuntos por alcance académico. | `docs/planeacion/plan-bitacora.md` |
+| Convenios Modificatorios | Completo, módulo propio (lista + detalle). | `docs/planeacion/plan-estimaciones.md` §14 |
+| Notificaciones | Completo (sin correo/tiempo real — solo dentro de la plataforma). | `docs/planeacion/plan-notificaciones.md` |
+| Cierre y Rescisión | Completo: las 7 fases (suspensión, terminación por cumplimiento, rescisión administrativa + inhabilitación, terminación anticipada, rescisión judicial). | `docs/planeacion/plan-cierre.md` |
+| Seguimiento | Completo: Curva S (programado vs. real) y resumen financiero, sin app/modelo propio — una acción derivada en `ContractViewSet`. | `docs/planeacion/plan-seguimiento.md` |
+| Auditoría | Completo: middleware que registra toda mutación de la API (exitosa o no) como metadato, sin payload. | `docs/planeacion/plan-auditoria.md` |
 
-Ver `docs/prueba-integracion.md` para el registro de la prueba de integración
+Ver `docs/operacion/prueba-integracion.md` para el registro de la prueba de integración
 de extremo a extremo más reciente (ciclo de vida completo de un contrato) y
 los hallazgos operativos que dejó.
 

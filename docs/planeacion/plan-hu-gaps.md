@@ -11,7 +11,7 @@ usuario en conversación, no repetido aquí), se priorizaron 3 brechas para
 este plan — **fuera de alcance por decisión explícita**: el tablero de
 control con semáforo por portafolio (HU012), que contradice la decisión ya
 tomada al construir Seguimiento ("solo por contrato, sin vista de
-portafolio" — ver `docs/plan-seguimiento.md` §1).
+portafolio" — ver `docs/planeacion/plan-seguimiento.md` §1).
 
 ---
 

@@ -3,7 +3,7 @@
 > Basado en las convenciones ya establecidas por `plan-estimaciones.md` y
 > `plan-bitacora.md`, y en el modelo `Notificacion` observado en el proyecto
 > de referencia externo `Sistema_de_contratos` (ver
-> `docs/manual_lopsrm.md`... no, ver la memoria de análisis de ese proyecto —
+> `docs/referencia/manual_lopsrm.md`... no, ver la memoria de análisis de ese proyecto —
 > no forma parte de este repo). Módulo deliberadamente pequeño: sin máquina
 > de estados, solo generación automática de eventos + lectura por el
 > destinatario.

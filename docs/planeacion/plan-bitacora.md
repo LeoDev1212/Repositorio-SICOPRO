@@ -1,7 +1,7 @@
 # Plan de integración — Módulo de Bitácora
 
-> Basado en `docs/manual_lopsrm.md` §4 (Bitácora de Obra e Implementación en
-> Sistema) y en las convenciones ya establecidas por `docs/plan-estimaciones.md`.
+> Basado en `docs/referencia/manual_lopsrm.md` §4 (Bitácora de Obra e Implementación en
+> Sistema) y en las convenciones ya establecidas por `docs/planeacion/plan-estimaciones.md`.
 > Este documento es la fuente de verdad del diseño del módulo hasta que se
 > traduzca en modelos/código; se actualiza conforme se implementa cada fase.
 
@@ -44,7 +44,7 @@ Estimaciones, y el control de acceso por rol.
 
 ## 2. Por qué este módulo importa ahora: desbloquea Estimaciones Fase 8
 
-`docs/plan-estimaciones.md` §4.1 deja pendiente **RN-EST-020** (ventana de 6
+`docs/planeacion/plan-estimaciones.md` §4.1 deja pendiente **RN-EST-020** (ventana de 6
 días para presentar) explícitamente porque necesita `fecha_inicio_obra`, dato
 que hoy no existe en ningún lado — `Estimacion.save()` usa `contrato.fecha_inicio`
 como interino.
@@ -184,11 +184,11 @@ Dos cambios pequeños en `estimaciones/`, una vez que `bitacora` exista:
    `inicio_obra = getattr(self.contrato, "bitacora", None) and self.contrato.bitacora.fecha_apertura or self.contrato.fecha_inicio`
    — usa la fecha real si la bitácora ya está abierta, cae al interino si no.
 2. **RN-EST-020** (ventana de 6 días) y el resto de §4.1 de
-   `plan-estimaciones.md` se implementan usando `contrato.bitacora.fecha_apertura`
+   `docs/planeacion/plan-estimaciones.md` se implementan usando `contrato.bitacora.fecha_apertura`
    como la `fecha_inicio_obra` que faltaba.
 
 Esto se documenta aquí porque es la razón de ser de este módulo, pero se
-implementa como una fase de `plan-estimaciones.md` (su Fase 8), no de este
+implementa como una fase de `docs/planeacion/plan-estimaciones.md` (su Fase 8), no de este
 plan — para no reabrir ese documento a mitad de una fase ya cerrada, se anota
 el enganche en ambos lados.
 
@@ -321,5 +321,5 @@ recomienda el README para desarrollo):
   `lib/bitacora-status.ts`, `lib/types.ts`).
 - **Prueba manual en navegador**: no realizada en esta sesión — la
   automatización de Chrome ya se documentó como inestable en
-  `plan-estimaciones.md` §10; queda pendiente que el usuario la haga
+  `docs/planeacion/plan-estimaciones.md` §10; queda pendiente que el usuario la haga
   directamente o se repita cuando la herramienta esté estable.

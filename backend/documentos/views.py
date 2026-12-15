@@ -8,6 +8,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
 from contracts.models import Contract
@@ -60,6 +61,16 @@ class DocumentoPermission(RoleScopedPermission):
         "bulk_upload": {Role.RESIDENTE},
         "upsert_matriz": {Role.RESIDENTE},
         "sustituir": {Role.RESIDENTE},
+    }
+
+
+class ArchivoContratoPermission(DocumentoPermission):
+    """Dependencia y Residente administran archivos del expediente contractual."""
+
+    action_roles = {
+        **DocumentoPermission.action_roles,
+        "create": {Role.DEPENDENCIA, Role.RESIDENTE},
+        "sustituir": {Role.DEPENDENCIA, Role.RESIDENTE},
     }
 
 
@@ -238,7 +249,7 @@ class AnticipoViewSet(ContratoScopedMixin, viewsets.ModelViewSet):
 class ContractDocumentViewSet(ContratoScopedMixin, viewsets.ModelViewSet):
     queryset = ContractDocument.objects.select_related("contrato", "subido_por")
     serializer_class = ContractDocumentSerializer
-    permission_classes = [DocumentoPermission]
+    permission_classes = [ArchivoContratoPermission]
     # RN-032: nunca se borra físicamente, solo se sustituye (ver acción `sustituir`).
     http_method_names = ["get", "post", "head", "options"]
 
@@ -250,6 +261,17 @@ class ContractDocumentViewSet(ContratoScopedMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
+        contract = serializer.validated_data["contrato"]
+        user = self.request.user
+        if user.role not in self.unrestricted_roles:
+            assignment_lookup = self.assignment_lookups.get(user.role)
+            contract_lookup = (
+                assignment_lookup.split("__", 1)[1] if assignment_lookup else None
+            )
+            if not contract_lookup or not Contract.objects.filter(
+                pk=contract.pk, **{contract_lookup: user}
+            ).exists():
+                raise NotFound()
         serializer.save(subido_por=self.request.user, ip_origen=_client_ip(self.request))
 
     @action(detail=True, methods=["post"])

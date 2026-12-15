@@ -29,6 +29,7 @@ Contratista y Empresa de Supervisión son entidades registradas; no son roles de
 | HU-08 | Como usuario asignado al contrato, quiero consultar el seguimiento, la documentación y mis notificaciones para conocer el estado de mis actividades. | Tener información operativa relevante sin ver datos de otros usuarios o contratos. | CA-16 |
 | HU-09 | Como persona de **Dependencia**, quiero gestionar convenios y cierres conforme a sus estados y requisitos para actualizar el monto, plazo o situación del contrato. | Conservar el historial y aplicar cambios solo cuando se aprueban. | CA-17 |
 | HU-10 | Como persona de **Dependencia**, quiero consultar la auditoría de las mutaciones de API para conocer quién realizó cada acción y su resultado. | Dar seguimiento a acciones exitosas y fallidas sin guardar el cuerpo de datos. | CA-18 |
+| HU-11 | Como persona de **Dependencia o Residente**, quiero consultar, cargar y sustituir archivos del expediente contractual para mantener la documentación vigente y completar los requisitos de activación. | Localizar el expediente por contrato, clasificar sus archivos y conservar versiones anteriores. | CA-19 |
 
 ## 3. Criterios de aceptación
 
@@ -54,6 +55,7 @@ Estos criterios se redactan como resultados observables. Los códigos HTTP indic
 | CA-16 | Dos usuarios o roles con asignaciones diferentes | Consultan contratos, bitácoras, estimaciones y notificaciones | Cada usuario solo ve los recursos de su ámbito y sus notificaciones. Una acción sin permiso devuelve `403`; un recurso fuera del ámbito no debe revelar sus datos. Seguimiento solo está disponible para los roles autorizados. |
 | CA-17 | Convenio o proceso de cierre en un estado dado | El usuario intenta una transición válida e inválida, incluyendo omitir un dato o documento obligatorio | Solo se aplica una transición habilitada y se registran los eventos; si falta un requisito o el estado no permite la acción, responde `400` con mensaje específico, sin aplicar cambios parciales. La aprobación de convenio actualiza monto/plazo/cantidades vigentes según su tipo. |
 | CA-18 | Usuario autenticado realiza una mutación de API cubierta por auditoría | La respuesta resulta exitosa o es rechazada por validación/permisos | Se registra método, actor, acción, ruta, código de respuesta y fecha; la respuesta original al cliente se mantiene y no se guarda el payload. Solo Dependencia consulta el registro. |
+| CA-19 | Contrato accesible por el usuario; Dependencia o Residente autenticados | Consulta, carga y sustitución de archivos; además, un rol de solo lectura intenta cargar | El repositorio permite filtrar por contrato, bloque, estado y nombre, y muestra metadatos y enlace al archivo. Dependencia y Residente pueden cargar o sustituir archivos válidos; la versión anterior queda como `sustituido`. Solo se aceptan PDF, JPG/JPEG, PNG, DWG o XML de hasta 50 MB. Otro rol recibe `403` al intentar escribir. El contrato solo queda documentalmente completo cuando hay al menos un archivo vigente en cada uno de los seis bloques. Los nombres específicos de documentos legales por bloque deben ser definidos por la institución; el sistema solo define las categorías. |
 
 ## 4. Matriz de pruebas de aceptación
 
@@ -78,6 +80,7 @@ Estos criterios se redactan como resultados observables. Los códigos HTTP indic
 | CP-15 | CA-17 | Convenio incompleto al aprobar; convenio válido aprobado; acción no válida por estado | Incompleto/estado no válido: `400` sin efectos; válido: actualiza los valores vigentes y registra evento. | Reglas descritas en `plan-estimaciones.md`; falta suite integral negativa. |
 | CP-16 | CA-17 | Cierre omite requisito documental/dato y luego lo completa | Primero `400` con mensaje concreto y sin cambio parcial; después transición válida. | Flujos y validaciones descritos en `plan-cierre.md`; falta suite integral negativa. |
 | CP-17 | CA-18 | Mutación exitosa y mutaciones que devuelven `400` y `403` | Cada mutación autenticada genera registro de auditoría con el código correcto; el middleware no convierte la respuesta en `500`. | Regla descrita en `plan-auditoria.md`; pendiente de prueba automatizada específica. |
+| CP-18 | CA-19 | Dependencia carga y sustituye un PDF; Residente carga un archivo permitido; intenta cargar a un contrato no asignado; Finanzas intenta cargar; usa un tipo no permitido y un archivo mayor de 50 MB | Dependencia y Residente reciben `201` en cargas válidas; la sustitución conserva la versión anterior como `sustituido`; el contrato no asignado devuelve `404`; Finanzas recibe `403`; formato y tamaño inválidos reciben `400` sin guardar archivos. | Prueba automatizada cubre permisos, contrato no asignado, formato y versionado; el límite de tamaño sigue pendiente de ejecución automatizada. |
 
 ### 4.2 Manejo transversal de errores
 
@@ -136,7 +139,7 @@ Esta ejecución valida salud/configuración del proyecto y las 5 pruebas automat
 
 - No hay un handler global personalizado que unifique el formato de todas las respuestas inesperadas. Una excepción no prevista aún puede ser un `500`; los criterios deben distinguir errores de negocio esperados de defectos inesperados.
 - La suite automatizada del backend detectada en el repositorio contiene pruebas de autenticación/CSRF y del pago de estimaciones. No se encontró una suite equivalente para todas las validaciones de contratos, estimaciones, bitácora, convenios, cierres y auditoría.
-- `docs/prueba-integracion.md` registra una corrida histórica de integración de **25/25 verificaciones** (fecha indicada en ese archivo), pero esa evidencia no reemplaza pruebas negativas automatizadas ni confirma por sí sola el estado actual.
+- `docs/operacion/prueba-integracion.md` registra una corrida histórica de integración de **25/25 verificaciones** (fecha indicada en ese archivo), pero esa evidencia no reemplaza pruebas negativas automatizadas ni confirma por sí sola el estado actual.
 - Algunas páginas usan un mensaje alternativo genérico cuando la respuesta no se puede interpretar. Verificar que se muestre un mensaje comprensible y que errores de validación con múltiples campos no oculten los detalles importantes.
 
 **Conclusión para revisión:** existen fundamentos de validación y manejo de errores; la afirmación prudente es que el sistema gestiona varios errores previstos y tiene cobertura automatizada parcial. Los escenarios pendientes de la matriz deben implementarse/ejecutarse para sostener que cada flujo y sus peores casos funcionan.
@@ -271,11 +274,11 @@ Esta tabla resume los datos esenciales para explicar el sistema. Es una tabla Ma
 | | `mes` | PositiveInt | Mes de programa; único por concepto y dentro del plazo. |
 | | `cantidad_programada` | Decimal(14,3) | Cantidad programada para ese mes. |
 | `documentos.ContractDocument` | `id`, `contrato`, `subido_por` | PK, FK | Documento, contrato y usuario que lo subió. |
-| | `bloque`, `nombre`, `archivo` | Char(20), Char(255), File | Bloque requerido, nombre y archivo. Bloques: catálogo, programa, garantías, amortización, jurídico y contrato. |
+| | `bloque`, `nombre`, `archivo` | Char(20), Char(255), File | Bloque requerido, nombre y archivo. Bloques: catálogo, programa, garantías, amortización, jurídico y contrato. La aplicación no prescribe el nombre exacto de cada documento legal. |
 | | `formato`, `tamano`, `hash_sha256` | Calculados | Formato, tamaño y hash SHA-256 del archivo. |
-| | `estado` | Char(15) | vigente o sustituido. |
+| | `estado` | Char(15) | vigente o sustituido. Se permiten PDF, JPG/JPEG, PNG, DWG y XML, con un máximo de 50 MB por archivo. |
 | | `version_anterior` | FK 1:1 nullable → ContractDocument | Documento reemplazado, si aplica. |
-| | `ip_origen`, `fecha_carga` | IP nullable, DateTime | Origen de la carga y fecha automática. |
+| | `ip_origen`, `fecha_carga` | IP nullable, DateTime | Origen de la carga y fecha automática. Dependencia y Residente pueden cargar/sustituir; los demás roles con acceso consultan. |
 | `documentos.Garantia` | `id`, `contrato` | PK, FK | Identificador y contrato; tipo único por contrato. |
 | | `tipo`, `numero_fianza`, `institucion_afianzadora` | Char | Tipo, número e institución. |
 | | `monto`, `porcentaje_cobertura` | Decimal | Importe y cobertura porcentual. |
@@ -632,6 +635,6 @@ flowchart LR
 ## 9. Referencias de implementación
 
 - Modelos y rutas: `backend/users/`, `backend/contracts/`, `backend/documentos/`, `backend/estimaciones/`, `backend/bitacora/`, `backend/cierre/`, `backend/notificaciones/` y `backend/auditoria/`.
-- Reglas detalladas de negocio: [`plan-contratos.md`](./plan-contratos.md), [`plan-estimaciones.md`](./plan-estimaciones.md), [`plan-bitacora.md`](./plan-bitacora.md), [`plan-cierre.md`](./plan-cierre.md), [`plan-notificaciones.md`](./plan-notificaciones.md) y [`plan-auditoria.md`](./plan-auditoria.md).
-- Evidencia histórica de integración: [`prueba-integracion.md`](./prueba-integracion.md).
+- Reglas detalladas de negocio: [`plan-contratos.md`](../planeacion/plan-contratos.md), [`plan-estimaciones.md`](../planeacion/plan-estimaciones.md), [`plan-bitacora.md`](../planeacion/plan-bitacora.md), [`plan-cierre.md`](../planeacion/plan-cierre.md), [`plan-notificaciones.md`](../planeacion/plan-notificaciones.md) y [`plan-auditoria.md`](../planeacion/plan-auditoria.md).
+- Evidencia histórica de integración: [`prueba-integracion.md`](../operacion/prueba-integracion.md).
 - Para ejecutar los diagramas, abre [Mermaid Live Editor](https://mermaid.live), pega **un solo bloque Mermaid a la vez** y exporta la imagen si se requiere anexarla al reporte.

@@ -25,6 +25,10 @@ SICOPRO/
 ├── README.md
 ├── docker-compose.yml
 ├── docs/
+│   ├── academia/          # Guía de estudio e historias de usuario
+│   ├── planeacion/        # Planes por módulo
+│   ├── operacion/         # Prueba de integración y despliegue
+│   └── referencia/        # Manual de dominio
 ├── backend/
 │   ├── config/
 │   ├── users/
@@ -52,23 +56,14 @@ SICOPRO/
 
 ### `docs/`
 
-Documentación de diseño, reglas de negocio, decisiones y pruebas:
+Documentación de diseño, reglas de negocio, decisiones y pruebas, agrupada por propósito:
 
-| Archivo | Tema |
+| Carpeta | Contenido |
 |---|---|
-| `manual_lopsrm.md` | Apuntes de dominio y referencia de la ley/reglamento usados por el equipo. |
-| `plan-contratos.md` | Reglas de mínimo de monto y plazo para registrar contratos. |
-| `plan-estimaciones.md` | Diseño y reglas de estimaciones y convenios; incluye decisiones y validaciones por etapas. |
-| `plan-bitacora.md` | Apertura, notas, cierre, permisos y relación de bitácora con otros módulos. |
-| `plan-cierre.md` | Suspensiones, terminaciones, rescisión y finiquito. |
-| `plan-notificaciones.md` | Disparadores y permisos de notificaciones. |
-| `plan-auditoria.md` | Registro de mutaciones y consulta de auditoría. |
-| `plan-seguimiento.md` | Diseño de la vista Curva S y resumen financiero. |
-| `plan-hu-gaps.md` | Diferencias o faltantes identificados respecto a historias/requisitos. |
-| `prueba-integracion.md` | Evidencia histórica de recorrido integral; consultar fecha y alcance antes de tomarla como prueba actual. |
-| `historias-usuario-criterios-y-modelado.md` | Historias, criterios, matriz de aceptación, diccionario y diagramas de clases/arquitectura. |
-| `guia-estudio-proyecto-sicopro.md` | Esta explicación general y el prompt reutilizable para Gemini. |
-| `despliegue-demo-publica.md` | Preparación de una instancia ficticia y temporal para revisión externa. |
+| `docs/academia/` | Esta guía y [`historias-usuario-criterios-y-modelado.md`](./historias-usuario-criterios-y-modelado.md), con historias, criterios, matriz, diccionario y diagramas. |
+| `docs/planeacion/` | Planes por módulo: contratos, estimaciones, bitácora, cierre, notificaciones, auditoría, seguimiento y brechas de historias. |
+| `docs/operacion/` | [`prueba-integracion.md`](../operacion/prueba-integracion.md), evidencia histórica que debe leerse considerando su fecha, y [`despliegue-demo-publica.md`](../operacion/despliegue-demo-publica.md). |
+| `docs/referencia/` | [`manual_lopsrm.md`](../referencia/manual_lopsrm.md), apuntes de dominio y referencia de la ley/reglamento usados por el equipo. |
 
 ## 3. Backend, explicado desde Django
 
@@ -153,6 +148,8 @@ No es una lista Python guardada dentro de `Estimacion`: es una relación relacio
 
 - `ContractDocument` representa un archivo por contrato y bloque documental; registra formato, tamaño, SHA-256, estado y posible versión anterior.
 - Los seis bloques considerados para activar un contrato son catálogo, programa, garantías, amortización, jurídico y contrato.
+- El repositorio de Documentos permite filtrar archivos por contrato, bloque, estado y nombre. Dependencia y Residente pueden cargar/sustituir archivos (PDF, JPG/JPEG, PNG, DWG o XML, máximo 50 MB); otros roles consultan según su asignación. Cada sustitución conserva la versión anterior.
+- El sistema exige al menos un documento vigente por bloque para activar el contrato; el nombre exacto de los documentos legales correspondientes a cada categoría lo define la institución.
 - `Garantia` registra fianza, monto, cobertura y vigencia.
 - `Anticipo` representa el anticipo y su saldo/amortización.
 - `ConvenioModificatorio` conserva el tipo, justificación, delta de monto/plazo, archivo y estado. `ConvenioModificatorioConcepto` detalla ajustes de cantidad por concepto.

@@ -54,7 +54,7 @@ contrato de prueba queda activo en la base de datos de desarrollo.
 
 ## 2. Bug encontrado y corregido durante la prueba
 
-Ver `docs/plan-auditoria.md` §5 — el propio middleware de Auditoría
+Ver `docs/planeacion/plan-auditoria.md` §5 — el propio middleware de Auditoría
 dejaba sin registrar las mutaciones de `EstimacionViewSet` y
 `PersonaViewSet.create` por cómo resolvía el modelo desde la clase del
 ViewSet. Corregido en `backend/auditoria/middleware.py`.
